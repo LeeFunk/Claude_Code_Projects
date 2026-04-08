@@ -1,0 +1,308 @@
+@import "tailwindcss";
+
+/* ============================================
+   THE WAY — Journal / Pencil-on-Paper Aesthetic
+   ============================================ */
+
+@theme {
+  --font-hand: 'Caveat', cursive;
+  --font-scholar: 'EB Garamond', serif;
+  --color-paper: #faf8f5;
+  --color-paper-warm: #f5f0ea;
+  --color-pencil: #3a3632;
+  --color-pencil-light: #6b6560;
+  --color-pencil-faint: #9e9790;
+  --color-pencil-ghost: #c8c2ba;
+  --color-ink: #2a2520;
+  --color-highlight: #e8dfd4;
+  --color-accent: #8b7355;
+  --color-accent-warm: #a6896a;
+}
+
+/* Base styles */
+html {
+  background-color: var(--color-paper);
+}
+
+body {
+  font-family: var(--font-scholar);
+  color: var(--color-pencil);
+  background-color: var(--color-paper);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* Paper texture overlay */
+.paper-texture {
+  position: relative;
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(139, 115, 85, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(139, 115, 85, 0.02) 0%, transparent 50%);
+}
+
+.paper-texture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.015'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+.paper-texture > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Handwriting style */
+.handwriting {
+  font-family: var(--font-hand);
+  letter-spacing: 0.01em;
+}
+
+/* Pencil text effect */
+.pencil-text {
+  color: var(--color-pencil);
+  text-rendering: geometricPrecision;
+}
+
+.pencil-light {
+  color: var(--color-pencil-light);
+}
+
+.pencil-faint {
+  color: var(--color-pencil-faint);
+}
+
+/* Page shadow for depth */
+.page-shadow {
+  box-shadow:
+    0 1px 3px rgba(42, 37, 32, 0.04),
+    0 4px 12px rgba(42, 37, 32, 0.03),
+    inset 0 0 60px rgba(139, 115, 85, 0.02);
+}
+
+/* Scholarly content styling */
+.study-content {
+  font-family: var(--font-scholar);
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: var(--color-pencil);
+}
+
+.study-content .layer-h1 {
+  font-family: var(--font-hand);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 2rem 0 1rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--color-pencil-ghost);
+}
+
+.study-content .layer-h2 {
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 1.75rem 0 0.75rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid var(--color-pencil-ghost);
+}
+
+.study-content .layer-h3 {
+  font-family: var(--font-hand);
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--color-pencil);
+  margin: 1.5rem 0 0.5rem;
+}
+
+.study-content .layer-h4 {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: var(--color-pencil-light);
+  margin: 1.25rem 0 0.4rem;
+}
+
+.study-content .layer-h5 {
+  font-family: var(--font-hand);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--color-pencil-light);
+  margin: 1rem 0 0.3rem;
+}
+
+.study-content .layer-p {
+  margin: 0.75rem 0;
+}
+
+.study-content .layer-quote {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 1rem;
+  margin: 1rem 0;
+  font-style: italic;
+  color: var(--color-pencil-light);
+}
+
+.study-content .layer-ul,
+.study-content .layer-ol {
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.study-content .layer-li {
+  list-style-type: disc;
+  margin: 0.25rem 0;
+}
+
+.study-content .layer-li-ordered {
+  list-style-type: decimal;
+  margin: 0.25rem 0;
+}
+
+.study-content .layer-code {
+  font-family: var(--font-hand);
+  background-color: var(--color-highlight);
+  padding: 0.1rem 0.4rem;
+  border-radius: 2px;
+  font-size: 1.05em;
+  color: var(--color-accent);
+}
+
+.study-content .layer-hr {
+  border: none;
+  border-top: 1px solid var(--color-pencil-ghost);
+  margin: 1.5rem 0;
+}
+
+.study-content strong {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.study-content em {
+  font-style: italic;
+  color: var(--color-pencil-light);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-pencil-ghost);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-pencil-faint);
+}
+
+/* Input styling */
+.journal-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--color-pencil-ghost);
+  font-family: var(--font-hand);
+  font-size: 1.3rem;
+  color: var(--color-pencil);
+  outline: none;
+  transition: border-color 0.3s ease;
+  padding: 0.5rem 0;
+}
+
+.journal-input::placeholder {
+  color: var(--color-pencil-ghost);
+  font-style: italic;
+}
+
+.journal-input:focus {
+  border-bottom-color: var(--color-accent);
+}
+
+/* Chat message styling */
+.chat-message-user {
+  font-family: var(--font-hand);
+  font-size: 1.2rem;
+  color: var(--color-pencil);
+}
+
+.chat-message-assistant {
+  font-family: var(--font-scholar);
+  color: var(--color-pencil);
+}
+
+/* Typing cursor animation */
+@keyframes pencil-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.pencil-cursor::after {
+  content: '|';
+  animation: pencil-blink 0.8s ease-in-out infinite;
+  color: var(--color-pencil-faint);
+  margin-left: 1px;
+}
+
+/* Fade in animation for content */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.4s ease-out;
+}
+
+/* Layer card styling */
+.layer-card {
+  position: relative;
+  padding: 1.5rem 2rem;
+  margin: 1rem 0;
+  background: linear-gradient(135deg, var(--color-paper) 0%, var(--color-paper-warm) 100%);
+  border-left: 3px solid var(--color-pencil-ghost);
+  transition: border-color 0.3s ease;
+}
+
+.layer-card:hover {
+  border-left-color: var(--color-accent);
+}
+
+.layer-number {
+  font-family: var(--font-hand);
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--color-pencil-ghost);
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* Smooth scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Selection color */
+::selection {
+  background-color: var(--color-highlight);
+  color: var(--color-ink);
+}
