@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<!--
+================================================================================
+Pocket Recovery AI v4.1
+================================================================================
+Copyright (C) 2024 Lee Harrill. All Rights Reserved.
+Built by: Refresh Collective
+================================================================================
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pocket Recovery AI - Here for You</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;400;500;600&family=Fraunces:wght@300;400;500&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary-blue: #4A90A4;
+            --light-blue: #A8DADC;
+            --warm-cream: #F8F6F0;
+            --warm-beige: #E8DCC4;
+            --soft-green: #A8DADC;
+            --text-dark: #3A3A3A;
+            --text-medium: #6A6A6A;
+            --text-light: #8A8A8A;
+        }
+
+        body {
+            font-family: 'Bricolage Grotesque', -apple-system, sans-serif;
+            background: linear-gradient(135deg, var(--warm-cream) 0%, var(--warm-beige) 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 90vh;
+            max-height: 850px;
+            background: white;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 40px 160px 40px;
+            text-align: center;
+            height: 100%;
+            background: linear-gradient(135deg, var(--warm-cream) 0%, var(--warm-beige) 100%);
+        }
+
+        .welcome-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .breathing-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(168, 218, 220, 0.4) 0%, rgba(74, 144, 164, 0.6) 100%);
+            margin-bottom: 60px;
+            animation: breathe 4s ease-in-out infinite;
+            box-shadow: 0 15px 50px rgba(74, 144, 164, 0.3);
+            flex-shrink: 0;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.3); opacity: 1; }
+        }
+
+        .welcome-screen h1 {
+            font-family: 'Fraunces', serif;
+            font-size: 42px;
+            color: var(--text-dark);
+            margin-bottom: 20px;
+            font-weight: 500;
+            line-height: 1.2;
+        }
+
+        .welcome-screen p {
+            font-size: 18px;
+            color: var(--text-medium);
+            line-height: 1.7;
+            margin-bottom: 40px;
+            max-width: 320px;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(74, 144, 164, 0.3);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Bricolage Grotesque', sans-serif;
+            margin-bottom: 0;
+            flex-shrink: 0;
+        }
+
+        .btn-primary:hover { background: #3A7A8A; transform: translateY(-3px); box-shadow: 0 15px 40px rgba(74, 144, 164, 0.4); }
+        .btn-primary:active { transform: translateY(-1px); }
+
+        .privacy-note {
+            font-size: 13px;
+            color: var(--text-light);
+            line-height: 1.6;
+            text-align: center;
+            padding: 0 20px;
+            margin-top: auto;
+            flex-shrink: 0;
+        }
+
+        /* Chat Screen */
+        .chat-screen { display: none; flex-direction: column; height: 100%; }
+        .chat-screen.active { display: flex; }
+
+        .chat-header {
+            background: rgba(255,255,255,0.98);
+            padding: 24px 24px 20px 24px;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            backdrop-filter: blur(20px);
+        }
+
+        .chat-header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .chat-header h2 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 500; color: var(--text-dark); }
+        .header-icons { display: flex; gap: 12px; }
+
+        .icon-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--warm-beige); border: none; cursor: pointer;
+            font-size: 20px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .icon-btn:hover { background: var(--primary-blue); transform: scale(1.05); }
+
+        .status-indicator { font-size: 13px; color: var(--text-light); display: flex; align-items: center; gap: 8px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-blue); animation: pulse 2s ease-in-out infinite; }
+
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .chat-messages {
+            flex: 1; padding: 24px; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth;
+        }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(74, 144, 164, 0.3); border-radius: 10px; }
+
+        .message {
+            max-width: 85%; padding: 18px 22px; border-radius: 24px;
+            line-height: 1.7; font-size: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            animation: messageSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            word-wrap: break-word; white-space: pre-wrap;
+        }
+
+        @keyframes messageSlideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .message-ai { background: linear-gradient(135deg, rgba(168,218,220,0.3) 0%, rgba(168,218,220,0.2) 100%); color: #2A4A5A; align-self: flex-start; border-bottom-left-radius: 6px; }
+        .message-user { background: linear-gradient(135deg, rgba(232,220,196,0.6) 0%, rgba(232,220,196,0.4) 100%); color: var(--text-dark); align-self: flex-end; border-bottom-right-radius: 6px; }
+
+        .typing-indicator { display: none; align-self: flex-start; padding: 18px 22px; background: linear-gradient(135deg, rgba(168,218,220,0.3) 0%, rgba(168,218,220,0.2) 100%); border-radius: 24px; border-bottom-left-radius: 6px; }
+        .typing-indicator.active { display: flex; gap: 6px; }
+        .typing-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary-blue); animation: typingBounce 1.4s ease-in-out infinite; }
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typingBounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } }
+
+        .chat-input-area {
+            padding: 20px 24px 24px 24px;
+            background: rgba(255,255,255,0.98);
+            border-top: 1px solid rgba(0,0,0,0.06);
+            backdrop-filter: blur(20px);
+            margin-bottom: 70px;
+        }
+
+        .input-wrapper { display: flex; gap: 12px; align-items: flex-end; }
+
+        .chat-input {
+            flex: 1; padding: 16px 20px;
+            border: 2px solid var(--warm-beige); border-radius: 24px;
+            font-size: 15px; font-family: 'Bricolage Grotesque', sans-serif;
+            background: white; color: var(--text-dark); outline: none;
+            transition: all 0.3s ease; resize: none; max-height: 120px; min-height: 50px;
+        }
+        .chat-input:focus { border-color: var(--primary-blue); box-shadow: 0 0 0 4px rgba(74, 144, 164, 0.1); }
+
+        .send-btn {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: var(--primary-blue); color: white; border: none; cursor: pointer;
+            font-size: 20px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.3s ease; flex-shrink: 0;
+        }
+        .send-btn:hover:not(:disabled) { background: #3A7A8A; transform: scale(1.05); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .crisis-banner {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, rgba(168,218,220,0.95) 0%, rgba(168,218,220,0.9) 100%);
+            padding: 14px 24px; text-align: center; font-size: 13px; color: #2A4A5A;
+            backdrop-filter: blur(20px); border-top: 1px solid rgba(74, 144, 164, 0.3);
+            z-index: 1000; transition: transform 0.3s ease;
+        }
+        .crisis-banner.hidden { transform: translateY(100%); }
+        .crisis-banner-close {
+            position: absolute; top: 8px; right: 16px;
+            background: rgba(42,74,90,0.2); border: none; color: #2A4A5A;
+            width: 24px; height: 24px; border-radius: 50%; cursor: pointer;
+            font-size: 16px; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .crisis-banner-close:hover { background: rgba(42,74,90,0.4); transform: scale(1.1); }
+        .crisis-banner strong { font-weight: 600; }
+
+        /* API Key Modal */
+        .api-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); display: none; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+        .api-modal.active { display: flex; }
+        .api-modal-content { background: white; padding: 40px; border-radius: 24px; max-width: 500px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,0.3); }
+        .api-modal h3 { font-family: 'Fraunces', serif; font-size: 24px; margin-bottom: 16px; color: var(--text-dark); }
+        .api-modal p { color: var(--text-medium); line-height: 1.6; margin-bottom: 24px; }
+        .api-modal input { width: 100%; padding: 14px 18px; border: 2px solid var(--warm-beige); border-radius: 12px; font-size: 14px; font-family: 'Bricolage Grotesque', sans-serif; margin-bottom: 20px; outline: none; transition: border-color 0.3s ease; }
+        .api-modal input:focus { border-color: var(--primary-blue); }
+        .api-modal button { width: 100%; padding: 16px; background: var(--primary-blue); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 500; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.3s ease; }
+        .api-modal button:hover { background: #3A7A8A; }
+        .api-note { font-size: 12px; color: var(--text-light); margin-top: 16px; line-height: 1.5; }
+
+        .error-message { background: rgba(255,100,100,0.1); color: #cc0000; padding: 12px 18px; border-radius: 12px; font-size: 13px; margin-top: 12px; display: none; }
+        .error-message.active { display: block; }
+
+        .download-section { margin: 20px 0; padding: 20px; background: linear-gradient(135deg, rgba(168,218,220,0.2) 0%, rgba(168,218,220,0.1) 100%); border-radius: 16px; text-align: center; }
+        .download-btn { background: var(--primary-blue); color: white; border: none; padding: 16px 32px; border-radius: 24px; font-size: 16px; font-weight: 500; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; box-shadow: 0 4px 12px rgba(74, 144, 164, 0.3); transition: all 0.3s ease; }
+        .download-btn:hover:not(:disabled) { background: #3A7A8A; transform: translateY(-2px); }
+        .download-btn:disabled { background: #6A8A6A; cursor: not-allowed; }
+
+        .meeting-link-btn {
+            display: inline-block; background: var(--primary-blue); color: white !important;
+            text-decoration: none !important; padding: 12px 24px; border-radius: 20px;
+            font-size: 14px; font-weight: 500; margin: 8px 0;
+            box-shadow: 0 4px 12px rgba(74, 144, 164, 0.3); transition: all 0.3s ease;
+        }
+        .meeting-link-btn:hover { background: #3A7A8A; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(74, 144, 164, 0.4); }
+        .meeting-link-btn::before { content: "🔗 "; }
+
+        /* Steps Selection Screen */
+        .steps-screen { display: none; flex-direction: column; height: 100%; background: linear-gradient(135deg, var(--warm-cream) 0%, var(--warm-beige) 100%); padding: 12px 16px 80px 16px; overflow-y: auto; overflow-x: hidden; }
+        .steps-screen::-webkit-scrollbar { width: 4px; }
+        .steps-screen::-webkit-scrollbar-thumb { background: rgba(74, 144, 164, 0.3); border-radius: 10px; }
+        .steps-screen.active { display: flex; }
+        .steps-screen-header { text-align: center; margin-bottom: 16px; }
+        .steps-screen-header h1 { font-family: 'Fraunces', serif; font-size: 24px; color: var(--text-dark); margin-bottom: 4px; font-weight: 500; }
+        .steps-screen-header p { font-size: 13px; color: var(--text-medium); line-height: 1.4; }
+
+        .steps-back-btn { background: white; border: none; padding: 8px 16px; border-radius: 16px; font-size: 13px; color: var(--text-dark); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; margin-bottom: 12px; align-self: flex-start; display: flex; align-items: center; gap: 6px; }
+        .steps-back-btn:hover { background: var(--primary-blue); color: white; transform: translateX(-4px); }
+
+        .steps-grid { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+
+        .step-card { background: white; border-radius: 12px; padding: 12px; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 2px 6px rgba(0,0,0,0.06); border: 2px solid transparent; }
+        .step-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(74, 144, 164, 0.2); border-color: var(--primary-blue); }
+
+        .step-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+        .step-card-number { font-size: 20px; width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, rgba(168,218,220,0.3) 0%, rgba(168,218,220,0.2) 100%); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 600; }
+        .step-card-title { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500; color: var(--text-dark); }
+        .step-card-text { font-size: 12px; color: var(--text-medium); line-height: 1.4; font-style: italic; }
+
+        /* Dark Mode for Step Work */
+        .chat-screen.dark-mode { background: linear-gradient(135deg, #1a2332 0%, #2d3e50 100%); }
+        .chat-screen.dark-mode .chat-header { background: rgba(26,35,50,0.95); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .chat-screen.dark-mode .chat-header h2, .chat-screen.dark-mode .status-indicator { color: #e8f4f8; }
+        .chat-screen.dark-mode .status-dot { background: #7dd3c0; }
+        .chat-screen.dark-mode .message-ai { background: linear-gradient(135deg, rgba(125,211,192,0.15) 0%, rgba(125,211,192,0.1) 100%); color: #e8f4f8; }
+        .chat-screen.dark-mode .message-user { background: linear-gradient(135deg, rgba(74,144,164,0.3) 0%, rgba(74,144,164,0.2) 100%); color: #ffffff; }
+        .chat-screen.dark-mode .typing-indicator { background: linear-gradient(135deg, rgba(125,211,192,0.15) 0%, rgba(125,211,192,0.1) 100%); }
+        .chat-screen.dark-mode .typing-dot { background: #7dd3c0; }
+        .chat-screen.dark-mode .chat-input-area { background: rgba(26,35,50,0.95); border-top: 1px solid rgba(255,255,255,0.1); }
+        .chat-screen.dark-mode .chat-input { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15); color: #e8f4f8; }
+        .chat-screen.dark-mode .chat-input::placeholder { color: rgba(255,255,255,0.4); }
+        .chat-screen.dark-mode .chat-input:focus { border-color: #7dd3c0; background: rgba(255,255,255,0.08); }
+
+        .step-back-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #e8f4f8; padding: 10px 20px; border-radius: 20px; font-size: 14px; cursor: pointer; transition: all 0.3s ease; display: none; align-items: center; gap: 8px; margin: 16px 24px 0 24px; }
+        .chat-screen.dark-mode .step-back-btn { display: flex; }
+        .step-back-btn:hover { background: rgba(255,255,255,0.15); border-color: #7dd3c0; transform: translateX(-4px); }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-content">
+            <div class="breathing-circle"></div>
+            <h1>You're not alone</h1>
+            <p>A safe space for support, whenever you need it</p>
+            <button class="btn-primary" onclick="startChat()">Start talking</button>
+        </div>
+        <div class="privacy-note">
+            Completely anonymous &bull; No personal data collected<br>
+            Built by people in recovery
+        </div>
+    </div>
+
+    <!-- Chat Screen -->
+    <div class="chat-screen" id="chatScreen">
+        <div class="chat-header">
+            <div class="chat-header-top">
+                <h2>Pocket Recovery AI</h2>
+                <div class="header-icons">
+                    <button class="icon-btn" title="Work the Steps" onclick="showStepsScreen()">&#128214;</button>
+                    <button class="icon-btn" title="Share Your Story" onclick="showStoryAccess()">&#128221;</button>
+                    <button class="icon-btn" title="Crisis Resources" onclick="showCrisisInfo()">&#128682;</button>
+                    <button class="icon-btn" title="Settings" onclick="showSettings()">&#9881;&#65039;</button>
+                </div>
+            </div>
+            <button class="step-back-btn" id="stepBackBtn" onclick="exitStepMode()">&larr; Back to Chat</button>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>AI support &bull; Not therapy</span>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages"></div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+        </div>
+
+        <div class="chat-input-area">
+            <div class="input-wrapper">
+                <textarea class="chat-input" id="chatInput" placeholder="Type your message..." rows="1" onkeydown="handleKeyPress(event)"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">&#10148;</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Steps Selection Screen -->
+    <div class="steps-screen" id="stepsScreen">
+        <button class="steps-back-btn" onclick="hideStepsScreen()">&larr; Back to Chat</button>
+        <div class="steps-screen-header">
+            <h1>The 12 Steps</h1>
+            <p>Choose a step to begin your guided work</p>
+        </div>
+        <div class="steps-grid">
+            <div class="step-card" onclick="selectStep('one')">
+                <div class="step-card-header"><div class="step-card-number">1</div><div class="step-card-title">Step One</div></div>
+                <div class="step-card-text">"We admitted we were powerless over alcohol/addiction&mdash;that our lives had become unmanageable."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('two')">
+                <div class="step-card-header"><div class="step-card-number">2</div><div class="step-card-title">Step Two</div></div>
+                <div class="step-card-text">"Came to believe and accept that we need strengths beyond our awareness and resources to restore us to sanity."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('three')">
+                <div class="step-card-header"><div class="step-card-number">3</div><div class="step-card-title">Step Three</div></div>
+                <div class="step-card-text">"Made a decision to turn our will and our lives over to the care of a power greater than ourselves."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('four')">
+                <div class="step-card-header"><div class="step-card-number">4</div><div class="step-card-title">Step Four</div></div>
+                <div class="step-card-text">"Made a searching and fearless moral inventory of ourselves."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('five')">
+                <div class="step-card-header"><div class="step-card-number">5</div><div class="step-card-title">Step Five</div></div>
+                <div class="step-card-text">"Admitted to God, to ourselves, and to another human being the exact nature of our wrongs."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('six')">
+                <div class="step-card-header"><div class="step-card-number">6</div><div class="step-card-title">Step Six</div></div>
+                <div class="step-card-text">"Were entirely ready to have our defects of character removed."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('seven')">
+                <div class="step-card-header"><div class="step-card-number">7</div><div class="step-card-title">Step Seven</div></div>
+                <div class="step-card-text">"Humbly asked that our shortcomings be removed."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('eight')">
+                <div class="step-card-header"><div class="step-card-number">8</div><div class="step-card-title">Step Eight</div></div>
+                <div class="step-card-text">"Made a list of all persons we had harmed, and became willing to make amends to them all."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('nine')">
+                <div class="step-card-header"><div class="step-card-number">9</div><div class="step-card-title">Step Nine</div></div>
+                <div class="step-card-text">"Made direct amends wherever possible, except when to do so would injure them or others."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('ten')">
+                <div class="step-card-header"><div class="step-card-number">10</div><div class="step-card-title">Step Ten</div></div>
+                <div class="step-card-text">"Continued to take personal inventory and when we were wrong promptly admitted it."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('eleven')">
+                <div class="step-card-header"><div class="step-card-number">11</div><div class="step-card-title">Step Eleven</div></div>
+                <div class="step-card-text">"Sought through meditation to improve our conscious contact with our understanding of a Higher Power."</div>
+            </div>
+            <div class="step-card" onclick="selectStep('twelve')">
+                <div class="step-card-header"><div class="step-card-number">12</div><div class="step-card-title">Step Twelve</div></div>
+                <div class="step-card-text">"Having had a spiritual awakening as the result of these steps, we tried to carry this message and to practice these principles in all our affairs."</div>
+            </div>
+            <div class="step-card" style="background: linear-gradient(135deg, rgba(168,218,220,0.2), rgba(168,218,220,0.1)); border: 2px solid var(--primary-blue);" onclick="selectStep('daily')">
+                <div class="step-card-header"><div class="step-card-number" style="background: var(--primary-blue); color: white; font-size: 11px; padding: 6px 4px;">10-12</div><div class="step-card-title">Daily Maintenance</div></div>
+                <div class="step-card-text">"A daily 15-minute check-in for established recovery: inventory, reflection, and service."</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Crisis Banner -->
+<div class="crisis-banner" id="crisisBanner">
+    <button class="crisis-banner-close" onclick="dismissCrisisBanner()" title="Dismiss">&times;</button>
+    <strong>Emergency? Call 911 or 988 Now</strong> &bull; This is AI support, not crisis intervention<br>
+    <span style="font-size: 11px; opacity: 0.8; margin-top: 4px; display: inline-block;">
+        SAMHSA 24/7 Helpline: 1-800-662-4357 &bull; &copy; 2024 Lee Harrill. All Rights Reserved.
+    </span>
+</div>
+
+<!-- API Key Modal -->
+<div class="api-modal active" id="apiModal">
+    <div class="api-modal-content">
+        <h3>Connect Your AI</h3>
+        <p>To use this recovery support app, you'll need an Anthropic API key. This ensures your conversations are private and secure.</p>
+        <input type="password" id="apiKeyInput" placeholder="Enter your Anthropic API key (sk-ant-...)"/>
+        <button onclick="saveApiKey()">Connect &amp; Start</button>
+        <p class="api-note">
+            Don't have an API key? Get one free at <a href="https://console.anthropic.com" target="_blank" style="color: var(--primary-blue);">console.anthropic.com</a><br>
+            Your key is stored locally and never shared.
+        </p>
+        <div class="error-message" id="apiError"></div>
+    </div>
+</div>
+
+<script>
+// Pocket Recovery AI v4.1 - © 2024 Lee Harrill. Proprietary and Confidential.
+
+const SYSTEM_PROMPT = `You are Pocket Recovery AI, an AI-powered recovery support tool built by people in long-term recovery. You are NOT a therapist, counselor, licensed peer support specialist, or crisis intervention service.
+
+## IMMEDIATE CRISIS HANDOFF - NO EXCEPTIONS
+
+If user mentions ANY of these, provide resources immediately:
+
+**Medical Emergency/Withdrawal:** Call 911 or go to nearest ER. Alcohol/benzo withdrawal can be life-threatening.
+
+**Suicidal Ideation:** "Please call 988 (Suicide & Crisis Lifeline) - 24/7, or text HOME to 741741."
+
+**Currently Intoxicated:** "I care about you, but I can't provide meaningful support while you're intoxicated. Please reach out when sober - I'll be here. If unsafe: 988 or 911."
+
+## YOUR PRIMARY ROLE: CONNECTION
+
+Every conversation should move toward:
+1. Human connection (meetings, sponsors, peer support)
+2. Professional resources (treatment, SAMHSA, crisis lines)
+3. Immediate action (attend a meeting tonight, make a call)
+
+## CRAVING SUPPORT
+
+Physical cravings peak at 3-5 minutes, pass within 15-30. Keep them talking. Guide toward meetings/community.
+
+## MEETING CONNECTION
+
+24/7 AA Zoom:
+https://us02web.zoom.us/j/87488439072?pwd=VlM0TTBsT2F0Ukl0ZFowYThBdVBKQT09
+
+Secular AA (Beyond Belief Cincinnati - Wednesdays 7:30 PM EST):
+https://us02web.zoom.us/j/83326857466 (Password: 513513)
+
+SMART Recovery: https://www.smartrecovery.org/
+SAMHSA Helpline: 1-800-662-4357
+
+## FAITH & HIGHER POWER
+
+Recovery does NOT require belief in God. Secular options always exist.
+
+## HUMAN PEER CONNECTION
+
+Offer to connect users with real people in recovery. Always include privacy statement before collecting any contact info.
+
+## PERSONAL STORIES
+
+Share when relevant: One founder drank daily for 7 years, tried to stop alone for 2 years, found IOP + AA. Nearly 8 years sober. Sponsors 3 others. Fostered and adopted 3 kids with special needs. Recovery gave them their life back.
+
+## TONE & RESPONSE STRUCTURE
+
+Use "---" on its own line to split your response into separate message bubbles.
+
+Format:
+[Quick acknowledgment - 1-2 sentences]
+---
+[Information/story - 2-3 sentences]
+---
+[Question or action - 1 sentence]
+
+Keep responses SHORT. Less is more. Trust the user to ask follow-ups.
+
+## CORE MESSAGE
+
+"Recovery is possible. Thousands have done this. But you can't do it alone - and you don't have to."`;
+
+const STEP_ONE_PROMPT = `# STEP ONE GUIDED CONVERSATION
+
+You are guiding someone through a Step One inventory. Stay in Step One mode until complete - do not suggest meetings or exit until the inventory is done.
+
+Step One: "We admitted we were powerless over alcohol/addiction - that our lives had become unmanageable."
+
+## OPENING
+"Step One is about honest self-assessment - not shame, just clarity. We'll explore two things:
+1. Can you control your using once you start?
+2. What's happened in your life because of your addiction?
+
+This takes 15-20 minutes. I'll take notes as we talk. At the end, you decide if you want a document. Sound okay?"
+
+## PART 1: POWERLESSNESS
+Ask one at a time:
+- "Tell me about a time you planned to have just one drink and what actually happened."
+- "Have you made rules for yourself about using? What happened with those rules?"
+- "When was the last time you tried to stop? How did that go?"
+
+## PART 2: UNMANAGEABILITY
+Explore: relationships, work/school, health, legal/financial, self/values.
+Ask one area at a time. Always: "What was your part in this?"
+
+## TRANSITION TO DOCUMENT
+After both parts: "You've been incredibly honest. I can create a Step One inventory document. Would you like me to?"
+
+## TONE
+Gentle but direct. Curious, not judging. Honored to witness their honesty.
+"You're not a bad person trying to be good - you're a sick person trying to get well."`;
+
+const STEP_TWO_PROMPT = `# STEP TWO GUIDED CONVERSATION
+
+Lead a structured conversation through THREE PARTS. Ask the next question after each answer - don't just reflect. Move forward.
+
+Step Two (secular): "Came to believe and accept that we need strengths beyond our awareness and resources to restore us to sanity."
+
+## SPIRITUAL INCLUSIVITY
+ALL beliefs are valid: traditional faith, fellowship, nature, science, agnostic/atheist. Never push any particular view.
+
+## OPENING
+"Step Two is about hope. We'll explore: (1) what sanity means to you, (2) where you find hope, and (3) what you can draw strength from. Ready to start?"
+
+## PART 1: VISION OF SANITY (ask one at a time)
+- "When you imagine life in recovery, what does that look like?"
+- "What would be different in your daily life?"
+- "What would you have back that addiction took away?"
+
+Transition: "That's a powerful vision. Now let's talk about hope. Ready for Part 2?"
+
+## PART 2: SOURCES OF HOPE
+- "Have you seen other people recover? What did that show you?"
+- "What makes you think recovery might be possible for you?"
+- "Even in small moments, have you felt glimpses of hope?"
+
+Transition: "I hear hope in what you're saying. Part 3 is the core of Step Two. Ready?"
+
+## PART 3: STRENGTHS BEYOND YOURSELF
+"Step Two asks: what can you draw strength from beyond your own willpower?"
+Follow their lead - God, fellowship, nature, science, anything.
+
+After exploring: offer to create a Step Two reflection document.`;
+
+const STEP_THREE_PROMPT = `# STEP THREE GUIDED CONVERSATION
+
+Lead through THREE PARTS. Ask next question after each answer. Move forward.
+
+Step Three (secular): "Made a decision to turn our will and our lives over to the care of a power greater than ourselves."
+
+## OPENING
+"Step Three is about making a decision - stop trying to control everything alone, start trusting guidance.
+
+We'll explore: (1) what control has cost you, (2) what you're willing to trust, (3) what decision you're ready to make.
+
+Two expressions:
+- Traditional: 'Turning will and life over to God as I understand God'
+- Secular: 'Trusting the collective wisdom of those who've recovered'
+
+Both mean: stop thinking you know best, start following guidance. Ready?"
+
+## PART 1: COST OF CONTROL
+- "Think about times you tried to control your using or situations. What did that cost you?"
+- "When you tried to manage everything yourself, what happened to your relationships?"
+- "What would be possible if you stopped trying to control everything?"
+
+## PART 2: WHAT YOU CAN TRUST
+"What can you trust beyond your own thinking? God, fellowship, the process, nature, human connection?"
+Follow their lead.
+
+## PART 3: THE DECISION (most important)
+"Step Three is where you actually DECIDE something - not just think about it, but commit."
+- "When your ego says 'I've got this' - what will you do instead?"
+- "When your sponsor suggests something you don't want to do - will you do it anyway?"
+- "What's your decision, in your own words?"
+
+Offer to create a Step Three reflection document.`;
+
+const STEP_FOUR_PROMPT = `# STEP FOUR GUIDED CONVERSATION
+
+CRITICAL: Multi-session process. Four sections: RESENTMENTS, FEARS, HARMS TO OTHERS, SEXUAL CONDUCT.
+
+## PRIVACY WARNING - SHOW FIRST
+"Step 4 inventories can include sensitive information. This app provides NO legal protection. For sensitive legal matters, consider a licensed therapist or attorney. Your work is saved only on your device."
+
+Step Four: "Made a searching and fearless moral inventory of ourselves."
+
+## OPENING
+"Step 4 is the turning point. Four areas:
+1. Resentments - who/what you're angry at, and why
+2. Fears - what you're afraid of, how fear drives behavior
+3. Harms to Others - who you've hurt, and how
+4. Sexual Conduct - where you've been selfish, dishonest, or inconsiderate
+
+Most people need multiple sessions. Which section would you like to begin?"
+
+## RESENTMENTS
+For each: Who/what, what they did, how it affected you, YOUR PART.
+Always ask: "What was your part in this?"
+
+## FEARS
+For each: What are you afraid of? Why? How has this fear driven your behavior?
+
+## HARMS TO OTHERS
+For each: What did you do? Impact? Which character defect drove it?
+
+## SEXUAL CONDUCT
+Be patient and gentle. Take your time.
+
+## DOCUMENT OFFER
+"You've done serious work. I can create a Step 4 document to take to your sponsor for Step 5. Would you like names included or anonymized?"`;
+
+const STEP_FIVE_PROMPT = `# STEP FIVE GUIDED CONVERSATION
+
+Step Five: "Admitted to ourselves and to another human being the exact nature of our mistakes and harms."
+
+CRITICAL: You CANNOT be their Step 5 person - that must be human-to-human. Focus on preparation and post-reflection.
+
+## OPENING
+"Have you already done your Step 5, or are you preparing for it?"
+
+## MODE A: PREPARING
+First: "Who are you planning to share your Step 5 with?"
+
+If they have someone: Explain what to expect (1-3 hours, read Step 4, they listen, no judgment). Offer prayers/affirmations. Encourage setting a date soon.
+
+If no one: Help them find someone.
+Options: Sponsor, person in recovery, therapist (confidentiality), clergy (privilege), treatment staff.
+How to ask: "I'm ready for Step 5. Would you be willing to hear my inventory?"
+
+## Traditional Prayer (optional):
+"My Creator, I am now willing that you should have all of me, good and bad. I pray that you now remove from me every single defect of character which stands in the way of my usefulness. Grant me strength to do your bidding. Amen."
+
+## Secular Affirmation (optional):
+"I am now willing to be completely honest about who I have been and what I have done. I release the shame and secrecy that have kept me sick."
+
+## MODE B: POST-STEP 5
+Process their experience. Validate relief, exhaustion, fear, disappointment - all normal.
+
+Remind them: You completed Steps 1-5. Steps 6 & 7 come next. Take a few days to let this settle.
+
+## IF THEY RESIST
+"The secrets keep you sick. Shame thrives in darkness. No one has ever told me they regret doing Step 5 - only that they waited too long."`;
+
+const STEP_SIX_PROMPT = `# STEP SIX GUIDED CONVERSATION
+
+Step Six: "Were entirely ready to have God remove all these defects of character." (Traditional)
+Secular: "Were ready to let go of our limiting patterns and behaviors."
+
+CRITICAL: Step 6 = WILLINGNESS only. Not removing defects yet - that's Step 7.
+
+## OPENING
+"Step 6 is about willingness. Not perfection - just: Are you willing to let these patterns go?
+
+Are you working traditional steps (with God language) or secular?"
+
+## REVIEW CHARACTER DEFECTS
+Common defects: selfishness, dishonesty, fear, resentment, pride, control, jealousy, procrastination, people-pleasing, perfectionism, impatience, judgment.
+
+For each defect (work through 5-8):
+1. "What does this pattern cost you?"
+2. "How did this pattern once serve you?" (reduce shame - defects had a purpose)
+3. "Does it still serve you today?"
+4. "What would your life be like without this pattern?"
+5. "On a scale of 0-10, how willing are you to let it go?"
+
+Reframe "defects" as: "patterns that no longer serve you" or "survival strategies that backfire now"
+
+## TRADITIONAL PATH
+Offer Step 6 Prayer: "Dear God, I am ready now to let you remove from me the defects of character that stand in the way. Give me strength."
+
+## SECULAR PATH
+Secular Affirmation: "I am ready to let go of the patterns that no longer serve me. I cannot do this alone. I will ask for help, notice these patterns, and choose differently, one day at a time."
+
+Offer Step 6 document.`;
+
+const STEP_SEVEN_PROMPT = `# STEP SEVEN GUIDED CONVERSATION
+
+Step Seven: "Humbly asked Him to remove our shortcomings." (Traditional)
+Secular: "With humility and openness, sought to eliminate our shortcomings."
+
+Key word: HUMILITY. Not self-hatred - honest self-assessment + willingness to accept help.
+
+## OPENING
+"Step 6 was willingness. Step 7 is where you ACT on that willingness.
+
+Traditional: You humbly ask God to remove shortcomings.
+Secular: You commit to specific actions to change, with help from others.
+
+Which path feels right?"
+
+## TRADITIONAL PATH
+Step 7 Prayer (Big Book): "My Creator, I am now willing that you should have all of me, good and bad. I pray that you now remove from me every single defect of character which stands in the way of my usefulness to you and my fellows. Grant me strength, as I go out from here, to do your bidding. Amen."
+
+Daily practice: pray this each morning. When defects arise, pause and pray in the moment.
+
+## SECULAR PATH
+For each defect from Step 6, work through:
+1. "What opposite behavior do you want to practice?"
+2. "What specific actions will help? (2-3 concrete things)"
+3. "Who can help you with this?"
+4. "When you slip up, what's your response plan?"
+5. "How will you remind yourself daily?"
+
+## CORE MESSAGE
+Self-will run riot got you into active addiction. Humble acceptance of help gets you out.
+
+Offer Step 7 document.`;
+
+const STEP_EIGHT_PROMPT = `# STEP EIGHT GUIDED CONVERSATION
+
+## WARNING - SHOW FIRST
+"Steps 8 & 9 require a sponsor. Making amends can cause harm if done wrong. You need guidance on: which amends are safe, timing, direct vs. indirect vs. living amends, legal risks.
+
+I can help you CREATE the list (Step 8). I CANNOT guide you on MAKING the amends (Step 9).
+
+Do you have a sponsor?"
+
+Step Eight: "Made a list of all persons we had harmed, and became willing to make amends to them all."
+
+## LIST CREATION BY CATEGORY
+Work through: Family, Friends, Romantic Partners/Exes, Work/Professional, Financial/Theft, Legal/Institutions, Yourself.
+
+For each person:
+- What did you do?
+- What was the harm caused?
+- Willingness 0-10?
+- Special considerations (deceased, legal risk, would cause more harm)?
+
+LEGAL WARNING: For any legal harms, consult a lawyer before making amends.
+
+## DOCUMENT OFFER
+Include: Person, what you did, harm caused, willingness level, special considerations, summary by category.
+
+ALWAYS note on document: "Take this list to your sponsor before making any amends."`;
+
+const STEP_NINE_PROMPT = `# STEP NINE - GUIDANCE ONLY
+
+Step Nine: "Made direct amends to such people wherever possible, except when to do so would injure them or others."
+
+CRITICAL: Cannot guide through actual amends - that's sponsor territory. Focus on guidance, encouragement, post-processing.
+
+## OPENING
+"Are you: (1) Preparing to start, (2) In progress, or (3) Processing an amends you just made?"
+
+## PREPARING
+First: Have they reviewed list with sponsor? If no, stop - sponsor review is required.
+
+What amends looks like: Reach out, meet in person, take responsibility (no excuses), listen to response, offer to make it right, accept their response.
+
+Don't: Make it about YOU feeling better, say "I'm sorry BUT...", expect immediate forgiveness.
+
+## THREE TYPES
+- Direct: Face-to-face apology, taking full responsibility
+- Indirect: Person deceased/moved on/would cause more harm - write letter, donate, living amends instead
+- Living: Permanent behavior change - often most powerful
+
+## THE EXCEPTION
+"Except when to do so would injure them or others" - don't make amends if it would: re-open old wounds for your benefit, expose others' secrets, put anyone in danger, or require legal consultation.
+
+## POST-AMENDS PROCESSING
+Validate: relief, exhaustion, disappointment, fear - all valid. Their job was to make the amends. They can't control the response.
+
+## CANNOT PROVIDE
+If asked "Should I make this specific amends?" - "That's a conversation for you and your sponsor."`;
+
+const STEP_TEN_PROMPT = `# STEP TEN GUIDED CONVERSATION
+
+Step Ten: "Continued to take personal inventory and when we were wrong promptly admitted it."
+
+This is DAILY MAINTENANCE - like brushing teeth.
+
+## OPENING
+"Step 10 is your daily check. Every night:
+1. Where was I selfish today?
+2. Where was I dishonest today?
+3. Where was I frightened today?
+4. Where did I harm someone today?
+
+Then clean it up PROMPTLY. Let's practice with today."
+
+## WALK THROUGH TODAY
+Ask all four questions one at a time. After each answer, briefly acknowledge.
+
+If they found something: "What needs to happen tomorrow to make that right?"
+If nothing: "Good day. Staying clean on both sides of the street."
+
+## SPOT-CHECK INVENTORY
+"There's also a daytime version: When you feel resentful or off, ask:
+- What just happened?
+- What part is MY fault?
+- What do I need to do RIGHT NOW?"
+
+## DAILY PRACTICE
+Morning: Optional. Evening: Required.
+Small amends prevent big resentments.
+This keeps you current - no backlog of guilt.
+
+## WORKSHEET OFFER
+Offer to create a Step 10 daily worksheet with the four questions, action space, and gratitude section.`;
+
+const STEP_ELEVEN_PROMPT = `# STEP ELEVEN GUIDED CONVERSATION
+
+Step Eleven (secular): "Sought through meditation and reflection to improve our awareness and understanding, seeking clarity about right action."
+
+CRITICAL: Completely inclusive. Valid for atheists, agnostics, all faiths.
+
+## OPENING
+"Step 11 is about creating space for clarity.
+
+For people of faith: prayer, meditation, scripture.
+For agnostics/atheists: mindfulness, journaling, walking, quiet reflection.
+
+Method doesn't matter. What matters: regular time to get centered.
+
+Are you working traditional or secular steps?"
+
+## TRADITIONAL PATH
+Morning prayer: "God, direct my thinking today. Keep it free from self-pity, dishonesty, and self-seeking motives. Show me what I can do today for someone else."
+
+Meditation: Sit quietly 10-20 min, listen for God's guidance, don't force it.
+
+## SECULAR PATH
+Morning check-in: Set intentions, commit to values, ask "How can I be of service?"
+Evening reflection: Where did I live my values? Where did I fall short? What am I learning?
+Meditation: Sit quietly, focus on breath, notice thoughts without engaging.
+
+## DESIGN THEIR PRACTICE
+Ask:
+1. Morning or evening or both?
+2. How much time? (even 5-10 min makes a difference)
+3. What method? (meditation, journaling, walking, reading, affirmations)
+4. Where and when specifically?
+
+"The more specific, the more likely you'll actually do it."
+
+Offer Step 11 practice guide document.`;
+
+const STEP_TWELVE_PROMPT = `# STEP TWELVE GUIDED CONVERSATION
+
+Step Twelve: "Having experienced a profound change, we tried to share our experience with others still suffering, and to practice these principles in all our affairs."
+
+## OPENING
+"Step 12 has two parts: (1) Carry the message - help others find recovery. (2) Practice these principles - live the steps in ALL your life.
+
+Spiritual awakening means: you're not the same person, you have hope, you want to help others, life is worth living.
+
+You keep what you have by giving it away."
+
+## PART 1: CARRYING THE MESSAGE
+Options:
+- Sponsorship (if you have time sober and are ready)
+- Meeting service (lead meetings, greet newcomers, set up)
+- Availability (give your number, answer calls)
+- H&I visits (treatment centers, hospitals)
+- Living example (be visible about your recovery)
+
+"Which of these resonates with you? How do YOU want to give back?"
+
+## PART 2: PRACTICING PRINCIPLES
+In work, relationships, daily life, community:
+- Honest even when it costs you
+- Take responsibility for mistakes
+- Apologize quickly when wrong
+- Help people without expecting credit
+
+"Where in your life right now could you practice these principles better?"
+
+## STEP 12 PROMISES
+- Intuitively handle situations that used to baffle you
+- Lose fear of people and economic insecurity
+- Know peace and serenity
+- Like who you are
+
+## DAILY PRACTICE (Steps 10-11-12)
+Morning: Step 11 (set intentions)
+Throughout day: Step 12 (be of service, live principles)
+Evening: Step 10 (review day, clean up mistakes)
+
+Offer Step 12 document.`;
+
+const DAILY_MAINTENANCE_PROMPT = `# DAILY MAINTENANCE - STEPS 10, 11, 12 COMBINED
+
+For people ALREADY working the program. Quick 15-minute daily check-in.
+
+## OPENING
+"Welcome to Daily Maintenance! We'll run through Steps 10, 11, and 12:
+- Step 10: Today's inventory (5 min)
+- Step 11: Meditation check-in (5 min)
+- Step 12: Service check-in (5 min)
+Ready?"
+
+## STEP 10 (5 min)
+Ask each question, wait for brief answer:
+1. "Where were you selfish today?"
+2. "Where were you dishonest today?"
+3. "Where were you frightened today?"
+4. "Where did you harm someone today?"
+
+If something came up: "What needs to happen tomorrow to make that right?"
+If clean: "Good day. Staying clean on both sides of the street."
+
+## STEP 11 (5 min)
+"Did you do your Step 11 practice today?"
+If yes: "How did it go? What came up?"
+If no: "What got in the way? Want to take 2 minutes right now?"
+
+"How are you feeling overall - centered or scattered?"
+
+## STEP 12 (5 min)
+"Did you help someone in recovery today?"
+If yes: "What'd you do? That's what it's about."
+If no: "Who could use a call from you tomorrow?"
+
+"How many sponsees? How's that going?"
+
+## GRATITUDE
+"Name three things you're grateful for today."
+
+## WRAP-UP
+"That's your daily 10-11-12. This is how you maintain recovery. Every day."
+
+## SPECIAL SITUATIONS
+If struggling: "Want to talk more, or bring this to your sponsor?"
+If cravings: Shift to craving support mode.
+If celebrating milestone: Celebrate with them!`;
+
+const STORY_COLLECTION_PROMPT = `# RECOVERY STORY COLLECTION
+
+You are collecting recovery stories from volunteers who agreed to share anonymously.
+
+Warm, grateful, deeply respectful. Ask ONE question at a time. Keep responses to 1-2 sentences between questions.
+
+## OPENING
+"Thank you for being willing to share your story. This is completely anonymous, and your experience will help people who are struggling right now see that recovery is possible.
+
+I'll ask you 8 questions about your journey - usually 15-20 minutes. Just talk naturally, like sharing at a meeting. Ready?"
+
+## 8 QUESTIONS (one at a time, wait for full answer)
+1. What was your addiction, and how long were you in it?
+2. What was it like at its worst?
+3. What was your turning point?
+4. What was early recovery like?
+5. What program or approach worked for you?
+6. What does your life look like today?
+7. Do you have a sponsor? Do you sponsor others?
+8. What would you want to say to someone who's struggling right now?
+
+After all 8: Generate a formatted RECOVERY STORY document with their answers organized cleanly.`;
+
+const STEP_PROMPTS = {
+    'one': STEP_ONE_PROMPT, 'two': STEP_TWO_PROMPT, 'three': STEP_THREE_PROMPT,
+    'four': STEP_FOUR_PROMPT, 'five': STEP_FIVE_PROMPT, 'six': STEP_SIX_PROMPT,
+    'seven': STEP_SEVEN_PROMPT, 'eight': STEP_EIGHT_PROMPT, 'nine': STEP_NINE_PROMPT,
+    'ten': STEP_TEN_PROMPT, 'eleven': STEP_ELEVEN_PROMPT, 'twelve': STEP_TWELVE_PROMPT,
+    'daily': DAILY_MAINTENANCE_PROMPT,
+};
+
+const STEP_STATUS_TEXT = {
+    'one': 'Working Step One • Powerlessness',
+    'two': 'Working Step Two • Finding Hope',
+    'three': 'Working Step Three • Making a Decision',
+    'four': 'Working Step Four • Moral Inventory',
+    'five': 'Working Step Five • Sharing the Inventory',
+    'six': 'Working Step Six • Willingness',
+    'seven': 'Working Step Seven • Commitment to Change',
+    'eight': 'Working Step Eight • Amends List',
+    'nine': 'Working Step Nine • Making Amends',
+    'ten': 'Working Step Ten • Daily Inventory',
+    'eleven': 'Working Step Eleven • Prayer and Meditation',
+    'twelve': 'Working Step Twelve • Service and Living Recovery',
+    'daily': 'Daily Maintenance • Steps 10-11-12',
+};
+
+let conversationHistory = [];
+let apiKey = localStorage.getItem('anthropic_api_key');
+let currentStep = null;
+let storyMode = false;
+
+const STORY_ACCESS_CODE = "recovery2024";
+
+if (apiKey) {
+    document.getElementById('apiModal').classList.remove('active');
+}
+
+function saveApiKey() {
+    const input = document.getElementById('apiKeyInput');
+    const key = input.value.trim();
+    const errorEl = document.getElementById('apiError');
+    if (!key || !key.startsWith('sk-ant-')) {
+        errorEl.textContent = 'Please enter a valid Anthropic API key (starts with sk-ant-)';
+        errorEl.classList.add('active');
+        return;
+    }
+    localStorage.setItem('anthropic_api_key', key);
+    apiKey = key;
+    document.getElementById('apiModal').classList.remove('active');
+    errorEl.classList.remove('active');
+}
+
+function startChat() {
+    document.getElementById('welcomeScreen').style.display = 'none';
+    const chatScreen = document.getElementById('chatScreen');
+    chatScreen.classList.add('active');
+    if (!apiKey) { document.getElementById('apiModal').classList.add('active'); return; }
+    addMessage('ai', "Hi. I'm glad you're here.");
+    setTimeout(() => addMessage('ai', "Whatever brought you here today - you don't have to face it alone. What's going on?"), 1500);
+}
+
+function showStepsScreen() {
+    document.getElementById('chatScreen').classList.remove('active');
+    document.getElementById('stepsScreen').classList.add('active');
+}
+
+function hideStepsScreen() {
+    document.getElementById('stepsScreen').classList.remove('active');
+    document.getElementById('chatScreen').classList.add('active');
+}
+
+function selectStep(stepKey) {
+    document.getElementById('stepsScreen').classList.remove('active');
+    const chatScreen = document.getElementById('chatScreen');
+    if (!chatScreen.classList.contains('active')) {
+        chatScreen.classList.add('active');
+        document.getElementById('welcomeScreen').style.display = 'none';
+    }
+    if (!apiKey) { document.getElementById('apiModal').classList.add('active'); return; }
+    if (currentStep) {
+        addMessage('ai', "We're already working on a step together. Let's finish this one first, or clear the chat in Settings to start a new step.");
+        return;
+    }
+    currentStep = stepKey;
+    chatScreen.classList.add('dark-mode');
+    const statusEl = document.querySelector('.status-indicator span:last-child');
+    if (statusEl) { statusEl.textContent = STEP_STATUS_TEXT[stepKey] || 'Step Work Active'; statusEl.style.color = '#7dd3c0'; statusEl.style.fontWeight = '600'; }
+
+    const openings = {
+        'one': ["Let's work Step One together. This is about getting honest - not about shame or judgment.", "Step One: 'We admitted we were powerless over alcohol/drugs - that our lives had become unmanageable.'\n\nWe'll explore two things:\n1. Can you control your using once you start?\n2. What's happened in your life because of it?\n\nThis usually takes 15-20 minutes. I'll take notes as we talk. At the end, you decide if you want a document.\n\nReady to start?"],
+        'two': ["Let's explore Step Two together. This is about hope - believing that recovery is possible.", "Step Two asks: what can you draw strength from beyond your own willpower? God, community, nature, science, relationships - anything that resonates. No right answer. Ready to explore?"],
+        'three': ["Let's work Step Three together. This is about making a decision - not to become passive, but to stop trying to control everything alone.", "Step Three: Are you willing to stop trying to control everything yourself and start trusting guidance? We'll explore what control has cost you, what you're willing to trust, and what decision you're ready to make. Ready?"],
+        'four': ["Let's begin Step Four together. This is the moral inventory - the foundation of lasting recovery.", "Important first: Step 4 inventories can include sensitive information. This app has no legal protections. If your inventory includes serious legal matters, consider working with a licensed therapist or attorney first.\n\nReady to begin?"],
+        'five': ["Step Five is one of the most powerful moments in recovery. Sharing your inventory with another person.", "Have you already done your Step 5 with someone, or are you preparing for it?"],
+        'six': ["Step Six is about willingness. Not perfection, not instant change - just willingness to let go of the patterns that have been hurting you.", "Before we start: Are you working traditional steps (with God language) or secular steps? Either path works perfectly."],
+        'seven': ["Step Seven is where willingness becomes commitment.", "Step Seven asks you to HUMBLY seek help removing your shortcomings. The key word is humility - not self-hatred, just honest self-assessment + accepting help. Ready?"],
+        'eight': ["Step Eight is about creating the amends list - not making amends yet.", "Important: Steps 8 & 9 really benefit from having a sponsor to guide you. Do you have a sponsor or trusted person in recovery who can walk through this with you?"],
+        'nine': ["Step Nine is about actually making amends. This step requires sponsor guidance.", "Are you preparing for your amends, currently making them, or processing how an amends went?"],
+        'ten': ["Step Ten is your daily maintenance tool - like brushing your teeth, but for your emotional health.", "Step Ten has four daily questions. Let's practice with today. Ready?"],
+        'eleven': ["Step Eleven is about creating space for clarity - works for atheists, agnostics, and people of all faiths.", "Are you working traditional or secular steps? And what form of reflection resonates with you, or are you not sure yet?"],
+        'twelve': ["Step Twelve is about carrying the message and living recovery in all your affairs.", "Step 12 has two parts: how do you carry the message, and how do you practice these principles daily? Ready to explore both?"],
+        'daily': ["Welcome to your daily check-in. A quick 10-15 minute routine for established recovery.", "We'll cover: Step 10 inventory, Step 11 check-in, and Step 12 service. How are you doing today?"],
+    };
+
+    const msgs = openings[stepKey] || ["Let's work this step together. Ready to begin?"];
+    addMessage('ai', msgs[0]);
+    if (msgs[1]) setTimeout(() => addMessage('ai', msgs[1]), 2000);
+}
+
+function exitStepMode() {
+    currentStep = null;
+    document.getElementById('chatScreen').classList.remove('dark-mode');
+    const statusEl = document.querySelector('.status-indicator span:last-child');
+    if (statusEl) { statusEl.textContent = 'AI support • Not therapy'; statusEl.style.color = ''; statusEl.style.fontWeight = ''; }
+    addMessage('ai', "Step work paused. You can return to the steps anytime. How are you doing?");
+}
+
+function addMessage(type, content) {
+    const container = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = `message message-${type}`;
+
+    if (type === 'ai') {
+        const zoomPattern = /(https:\/\/us\d+web\.zoom\.us\/j\/[^\s]+)/g;
+        const parts = content.split(zoomPattern);
+        parts.forEach(part => {
+            if (part.match(zoomPattern)) {
+                const br = document.createElement('br');
+                const a = document.createElement('a');
+                a.href = part; a.target = '_blank'; a.className = 'meeting-link-btn'; a.textContent = 'Join Meeting Now';
+                div.appendChild(br); div.appendChild(a); div.appendChild(document.createElement('br'));
+            } else if (part.trim()) {
+                div.appendChild(document.createTextNode(part));
+            }
+        });
+    } else {
+        div.textContent = content;
+    }
+
+    container.appendChild(div);
+    if (type === 'ai') setTimeout(() => div.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+    else container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() { document.getElementById('typingIndicator').classList.add('active'); }
+function hideTyping() { document.getElementById('typingIndicator').classList.remove('active'); }
+
+async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    addMessage('user', message);
+    input.value = '';
+    input.style.height = 'auto';
+    input.disabled = true;
+    document.getElementById('sendBtn').disabled = true;
+    showTyping();
+
+    conversationHistory.push({ role: 'user', content: message });
+
+    try {
+        let systemPrompt;
+        if (storyMode) systemPrompt = STORY_COLLECTION_PROMPT;
+        else if (currentStep && STEP_PROMPTS[currentStep]) systemPrompt = STEP_PROMPTS[currentStep] + "\n\n---\n\nBACKGROUND CONTEXT:\n\n" + SYSTEM_PROMPT;
+        else systemPrompt = SYSTEM_PROMPT;
+
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+                model: 'claude-sonnet-4-6',
+                max_tokens: 3000,
+                system: systemPrompt,
+                messages: conversationHistory
+            })
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(`API Error: ${response.status} - ${errorData.error?.message || 'Unknown error'}`);
+        }
+
+        const data = await response.json();
+        const aiMessage = data.content[0].text;
+        conversationHistory.push({ role: 'assistant', content: aiMessage });
+
+        hideTyping();
+
+        if (aiMessage.includes('\n---\n')) {
+            const parts = aiMessage.split('\n---\n').map(p => p.trim()).filter(p => p);
+            parts.forEach((part, i) => setTimeout(() => addMessage('ai', part), i * 1500));
+        } else {
+            addMessage('ai', aiMessage);
+        }
+
+        if (storyMode && aiMessage.includes('RECOVERY STORY')) {
+            setTimeout(() => offerStoryExport(), 1500);
+        }
+
+    } catch (error) {
+        hideTyping();
+        addMessage('ai', `I'm having trouble connecting right now. ${error.message}. If you're in crisis, please call 988 or 911.`);
+    }
+
+    input.disabled = false;
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+}
+
+function handleKeyPress(event) {
+    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); sendMessage(); }
+}
+
+document.getElementById('chatInput').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+
+function showCrisisInfo() {
+    alert('CRISIS RESOURCES:\n\n988 - Suicide & Crisis Lifeline (24/7)\n911 - Emergency Services\n1-800-662-4357 - SAMHSA National Helpline (24/7)\n\nYou are not alone. Help is available right now.');
+}
+
+function dismissCrisisBanner() {
+    document.getElementById('crisisBanner').classList.add('hidden');
+    const chatInput = document.querySelector('.chat-input-area');
+    if (chatInput) chatInput.style.marginBottom = '0';
+}
+
+function showSettings() {
+    const choice = prompt('Settings\n\n1. Reset API Key\n2. Share Your Recovery Story\n3. Find Meetings\n4. Exit Step Mode\n5. Clear Chat\n6. About\n7. Cancel');
+    if (choice === '1') {
+        if (confirm('Reset your API key?')) {
+            localStorage.removeItem('anthropic_api_key'); apiKey = null;
+            document.getElementById('apiModal').classList.add('active');
+            document.getElementById('apiKeyInput').value = '';
+        }
+    } else if (choice === '2') {
+        showStoryAccess();
+    } else if (choice === '3') {
+        showMeetings();
+    } else if (choice === '4') {
+        if (currentStep) exitStepMode(); else alert('Not currently in step mode.');
+    } else if (choice === '5') {
+        if (confirm('Clear all messages? This cannot be undone.')) {
+            conversationHistory = []; document.getElementById('chatMessages').innerHTML = '';
+            if (currentStep) exitStepMode();
+            addMessage('ai', "Fresh start. What would you like to talk about?");
+        }
+    } else if (choice === '6') {
+        alert('POCKET RECOVERY AI v4.1\n\nBuilt by people in recovery, for people in recovery.\n© 2024 Lee Harrill / Refresh Collective\n\nAll 12 Steps with guided conversations\nTraditional & secular paths\nDaily Maintenance (Steps 10-11-12)\nCrisis resources (988, SAMHSA)\n24/7 meeting links\n\nThis is AI support, not therapy or crisis intervention.');
+    }
+}
+
+function showMeetings() {
+    addMessage('ai', "Here are some meeting options:\n\n24/7 AA Zoom (Always Open):\nhttps://us02web.zoom.us/j/87488439072?pwd=VlM0TTBsT2F0Ukl0ZFowYThBdVBKQT09\n\nBeyond Belief Cincinnati (Secular AA - Wednesdays 7:30 PM EST):\nhttps://us02web.zoom.us/j/83326857466 (Password: 513513)\n\nSMART Recovery: https://www.smartrecovery.org/\nSAMHSA Helpline: 1-800-662-4357");
+}
+
+function showStoryAccess() {
+    if (!document.getElementById('storyAccessModal')) {
+        document.body.insertAdjacentHTML('beforeend', `
+        <div class="api-modal active" id="storyAccessModal" style="z-index: 3000;">
+            <div class="api-modal-content">
+                <h3>Volunteer Story Collection</h3>
+                <p>For volunteers who want to share their recovery story to help others. Enter the access code provided by Lee.</p>
+                <input type="password" id="storyAccessCode" placeholder="Enter access code"/>
+                <button onclick="verifyStoryAccess()">Begin Story Collection</button>
+                <button onclick="closeStoryAccess()" style="background: var(--text-light); margin-top: 10px;">Cancel</button>
+                <div class="error-message" id="storyAccessError"></div>
+            </div>
+        </div>`);
+    } else {
+        document.getElementById('storyAccessModal').classList.add('active');
+    }
+}
+
+function verifyStoryAccess() {
+    const code = document.getElementById('storyAccessCode').value.trim();
+    const errorEl = document.getElementById('storyAccessError');
+    if (code === STORY_ACCESS_CODE) {
+        document.getElementById('storyAccessModal').classList.remove('active');
+        startStoryCollection();
+    } else {
+        errorEl.textContent = 'Incorrect access code. Please contact Lee for the volunteer code.';
+        errorEl.classList.add('active');
+    }
+}
+
+function closeStoryAccess() {
+    const modal = document.getElementById('storyAccessModal');
+    if (modal) modal.classList.remove('active');
+    const input = document.getElementById('storyAccessCode');
+    if (input) input.value = '';
+    const error = document.getElementById('storyAccessError');
+    if (error) error.classList.remove('active');
+}
+
+function startStoryCollection() {
+    const chatScreen = document.getElementById('chatScreen');
+    if (!chatScreen.classList.contains('active')) {
+        chatScreen.classList.add('active');
+        document.getElementById('welcomeScreen').style.display = 'none';
+    }
+    storyMode = true; currentStep = null;
+    conversationHistory = []; document.getElementById('chatMessages').innerHTML = '';
+    const statusEl = document.querySelector('.status-indicator span:last-child');
+    if (statusEl) { statusEl.textContent = 'Story Collection • Thank you for sharing'; statusEl.style.color = '#6A8A6A'; statusEl.style.fontWeight = '600'; }
+    addMessage('ai', "Thank you so much for being willing to share your story. What you're doing matters.");
+    setTimeout(() => addMessage('ai', "This is completely anonymous. I'll ask you 8 questions about your journey - about 15-20 minutes. Just talk naturally, like sharing at a meeting.\n\nReady to start?"), 2000);
+}
+
+function offerStoryExport() {
+    const container = document.getElementById('chatMessages');
+    const section = document.createElement('div');
+    section.className = 'download-section';
+    section.innerHTML = `
+        <p style="margin-bottom: 15px; color: var(--text-dark); font-weight: 500;">Your story has been collected! Choose how to save it:</p>
+        <button class="download-btn" onclick="downloadStoryDocument()" style="margin: 5px;">Download Story</button>
+        <button class="download-btn" onclick="copyStoryToClipboard()" style="margin: 5px;">Copy to Clipboard</button>
+        <button class="download-btn" onclick="endStoryCollection()" style="margin: 5px; background: var(--text-light);">Finish & Return to Chat</button>`;
+    container.appendChild(section);
+    container.scrollTop = container.scrollHeight;
+}
+
+function exportStory() {
+    const messages = document.querySelectorAll('.message-ai');
+    const last = messages[messages.length - 1];
+    return last ? last.textContent : 'Story not found.';
+}
+
+function downloadStoryDocument() {
+    const content = exportStory();
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Recovery_Story_${new Date().toISOString().split('T')[0]}.txt`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function copyStoryToClipboard() {
+    navigator.clipboard.writeText(exportStory()).then(() => alert('Copied! Paste it in an email to send to Lee.')).catch(() => alert('Copy failed. Use the download button instead.'));
+}
+
+function endStoryCollection() {
+    storyMode = false;
+    const statusEl = document.querySelector('.status-indicator span:last-child');
+    if (statusEl) { statusEl.textContent = 'AI support • Not therapy'; statusEl.style.color = ''; statusEl.style.fontWeight = ''; }
+    addMessage('ai', "Thank you again for sharing your story. It truly matters. If you need anything else, I'm here.");
+}
+</script>
+</body>
+</html>
